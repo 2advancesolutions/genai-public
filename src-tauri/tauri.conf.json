@@ -1,0 +1,73 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "GENIQ",
+  "version": "0.4.0",
+  "identifier": "com.deskmind.desktop",
+  "build": {
+    "frontendDist": "../dist/deskmind/browser",
+    "devUrl": "http://localhost:4200",
+    "beforeDevCommand": "npm run start",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "GENIQ",
+        "url": "index.html",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 940,
+        "minHeight": 640,
+        "center": true,
+        "visible": false,
+        "backgroundColor": "#0a0a0a",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": false
+      },
+      {
+        "label": "splash",
+        "title": "GENIQ",
+        "url": "splash.html",
+        "width": 560,
+        "height": 360,
+        "center": true,
+        "resizable": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "backgroundColor": "#000000",
+        "shadow": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis"],
+    "category": "Productivity",
+    "externalBin": ["binaries/deskmind-brain"],
+    "shortDescription": "Agents that learn how you work, and act for you when you say so.",
+    "longDescription": "GENIQ restores each profile's browsers on the right desktops, lets you put an image on any browser, and keeps a log of how you work so it can learn your patterns.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

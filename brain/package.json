@@ -1,0 +1,23 @@
+{
+  "name": "deskmind-brain",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Deskmind's AI helper: LangGraph flows over Claude Opus 5.5, spoken to over stdin/stdout by the desktop app.",
+  "scripts": {
+    "dev": "bun run src/main.ts",
+    "build:mac-x64": "bun build src/main.ts --compile --minify --target=bun-darwin-x64 --outfile ../src-tauri/binaries/deskmind-brain-x86_64-apple-darwin",
+    "build:mac-arm64": "bun build src/main.ts --compile --minify --target=bun-darwin-arm64 --outfile ../src-tauri/binaries/deskmind-brain-aarch64-apple-darwin",
+    "build:win": "bun build src/main.ts --compile --minify --target=bun-windows-x64 --outfile ../src-tauri/binaries/deskmind-brain-x86_64-pc-windows-msvc.exe",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@langchain/core": "^1.5.1",
+    "@langchain/langgraph": "^1.7.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
