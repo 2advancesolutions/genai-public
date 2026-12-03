@@ -1,0 +1,57 @@
+# Builds the Deskmind installers for Mac (Intel + Apple silicon) and Windows.
+# Run it from the Actions tab ("Run workflow"), or push a tag like v0.2.0.
+name: Build GENIQ
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin --bundles app,dmg
+            out: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - os: windows-latest
+            rust_targets: x86_64-pc-windows-msvc
+            args: --bundles nsis
+            out: src-tauri/target/release/bundle/nsis/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # The brain helper (LangGraph + Claude) is compiled with bun into one program per platform.
+      - name: Build the brain helper (Mac, both chips)
+        if: runner.os == 'macOS'
+        run: |
+          cd brain && bun install --frozen-lockfile
+          bun run build:mac-x64 && bun run build:mac-arm64
+          cd ../src-tauri/binaries
+          lipo -create -output deskmind-brain-universal-apple-darwin deskmind-brain-x86_64-apple-darwin deskmind-brain-aarch64-apple-darwin
+      - name: Build the brain helper (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cd brain && bun install --frozen-lockfile && bun run build:win
+
+      - run: npm ci
+      - run: npm run release -- ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deskmind-${{ matrix.os }}
+          path: ${{ matrix.out }}
